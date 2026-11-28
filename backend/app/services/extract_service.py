@@ -6,16 +6,45 @@
 4. Verifikasi tag dengan aad=header, lalu dekripsi.
 """
 
-from typing import Literal
+import numpy as np
 
-Method = Literal["lsbmr", "lsb"]
+from app.crypto.aead import decrypt
+from app.crypto.kdf import derive_keys, shared_secret
+from app.crypto.keys import public_from_secret
+from app.stego import methods
+from app.stego.image_io import load_channels
+from app.stego.methods import Method
+from app.stego.payload import (
+    HEADER_CHANNELS,
+    TAG_SIZE,
+    bits_to_bytes,
+    capacity_bytes,
+    unpack_header,
+)
+from app.stego.positions import generate_positions
 
 
 def extract_message(stego: bytes, sk_r: bytes, method: Method = "lsbmr") -> str:
-    """Ekstrak dan dekripsi pesan.
+    channels, _ = load_channels(stego)
+    if channels.size < HEADER_CHANNELS:
+        raise ValueError("citra terlalu kecil untuk memuat header")
 
-    Raises:
-        app.crypto.aead.AuthenticationError: kunci salah, stego atau header diubah.
-        ValueError: panjang di header tidak masuk akal (melebihi kapasitas).
-    """
-    raise NotImplementedError  # Tahap 9
+    # 1. Header dari region tetap
+    header_raw = bits_to_bytes(
+        methods.extract_bits(method, channels, np.arange(HEADER_CHANNELS))
+    )
+    header = unpack_header(header_raw)
+    if header.length > capacity_bytes(channels.size):
+        raise ValueError(f"panjang di header ({header.length} byte) melebihi kapasitas citra")
+
+    # 2. Kunci sisi penerima; pk_R dihitung dari sk_R untuk salt HKDF
+    pk_r = public_from_secret(sk_r)
+    k_enc, k_pos = derive_keys(shared_secret(sk_r, header.pk_e), header.pk_e, pk_r)
+
+    # 3. Ambil ciphertext + tag dari posisi pseudorandom
+    n_bits = (header.length + TAG_SIZE) * 8
+    positions = generate_positions(k_pos, channels.size, n_bits, HEADER_CHANNELS)
+    sealed = bits_to_bytes(methods.extract_bits(method, channels, positions))
+
+    # 4. Verifikasi tag (AAD = header persis seperti terbaca) lalu dekripsi
+    return decrypt(k_enc, header.nonce, sealed, aad=header_raw).decode("utf-8")
