@@ -43,13 +43,13 @@ def unpack_header(raw: bytes) -> Header:
 
 
 def bytes_to_bits(data: bytes) -> np.ndarray:
-    """Ubah bytes menjadi array bit uint8 (0/1), MSB lebih dulu."""
-    raise NotImplementedError  # Tahap 1
+    return np.unpackbits(np.frombuffer(data, dtype=np.uint8))
 
 
 def bits_to_bytes(bits: np.ndarray) -> bytes:
-    """Kebalikan bytes_to_bits. Raise ValueError bila jumlah bit bukan kelipatan 8."""
-    raise NotImplementedError  # Tahap 1
+    if bits.size % 8 != 0:
+        raise ValueError(f"Jumlah bit harus kelipatan 8, diterima {bits.size}")
+    return np.packbits(bits.astype(np.uint8)).tobytes()
 
 
 def capacity_bytes(n_channels: int) -> int:
