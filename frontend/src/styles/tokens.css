@@ -1,0 +1,38 @@
+/* Design tokens dari Figma (collection "Stego Tokens (Dark)").
+   Ubah nilai di sini bila variabel di Figma berubah. */
+:root {
+  /* Warna */
+  --color-bg: #050505;
+  --color-base: #0a0a0a;
+  --color-surface: #111111;
+  --color-raised: #1c1c1c;
+  --color-border: #232323;
+  --color-border-strong: #3a3a3a;
+
+  --color-text: #f6f6f6;
+  --color-text-muted: #8c8c8c;
+  --color-on-accent: #050505;
+
+  --color-accent: #4ff0b9;
+  --color-accent-soft: #0f2a21;
+  --color-amber: #f5b83d;
+  --color-amber-soft: #2a2110;
+  --color-red: #ff4545;
+  --color-red-soft: #2b1111;
+
+  /* Tipografi */
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Outfit', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Radius */
+  --radius-pill: 100px;
+  --radius-card: 20px;
+  --radius-input: 14px;
+  --radius-tile: 14px;
+
+  /* Efek */
+  --shadow-inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --glow-accent: 0 0 24px -2px rgba(79, 240, 185, 0.35);
+  --glow-red: 0 0 32px -4px rgba(255, 69, 69, 0.18);
+}
