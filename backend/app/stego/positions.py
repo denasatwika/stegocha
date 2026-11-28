@@ -11,23 +11,42 @@ nilainya di kelompok (usulan: nilai tetap, karena k_pos sudah unik per pesan).
 """
 
 import numpy as np
+from cryptography.hazmat.primitives.ciphers import Cipher, algorithms
+
+POSITION_NONCE = bytes(16)  
+WORD_SIZE = 4            
+
+
+class KeyStream:
+    """Keystream ChaCha20 berkunci k_pos, dibaca berurutan seperti file."""
+
+    def __init__(self, key: bytes):
+        cipher = Cipher(algorithms.ChaCha20(key, POSITION_NONCE), mode=None)
+        self._encryptor = cipher.encryptor()
+
+    def read(self, n: int) -> bytes:
+        # Mengenkripsi byte nol menghasilkan keystream itu sendiri.
+        return self._encryptor.update(bytes(n))
 
 
 def random_below(stream, bound: int) -> int:
-    """Ambil bilangan acak seragam dalam [0, bound) dari keystream (rejection sampling)."""
-    raise NotImplementedError  # Tahap 6
+    if bound <= 0:
+        raise ValueError(f"bound harus positif, diterima {bound}")
+    limit = 2**32 - (2**32 % bound)  # nilai >= limit berada di zona bias
+    while True:
+        x = int.from_bytes(stream.read(WORD_SIZE), "big")
+        if x < limit:
+            return x % bound
 
 
 def generate_positions(k_pos: bytes, n_channels: int, count: int, offset: int) -> np.ndarray:
-    """Hasilkan `count` indeks kanal unik untuk badan payload.
+    available = n_channels - offset
+    if count < 0 or count > available:
+        raise ValueError(f"count harus dalam [0, {available}], diterima {count}")
 
-    Args:
-        k_pos: kunci posisi 32 byte.
-        n_channels: total kanal citra.
-        count: jumlah posisi yang dibutuhkan.
-        offset: indeks kanal pertama di luar region header (biasanya HEADER_CHANNELS).
-
-    Returns:
-        array int64 berisi indeks absolut, tanpa duplikat, semuanya >= offset.
-    """
-    raise NotImplementedError  # Tahap 6
+    candidates = np.arange(offset, n_channels, dtype=np.int64)
+    stream = KeyStream(k_pos)
+    for i in range(count):
+        j = i + random_below(stream, available - i)
+        candidates[i], candidates[j] = candidates[j], candidates[i]
+    return candidates[:count].copy()
