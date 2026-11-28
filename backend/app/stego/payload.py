@@ -57,8 +57,7 @@ def bits_to_bytes(bits: np.ndarray) -> bytes:
 
 
 def capacity_bytes(n_channels: int) -> int:
-    """Kapasitas maksimum ciphertext (n) untuk citra dengan n_channels kanal.
-
-    Hitung dari kanal di luar region header, dikurangi tag 16 byte.
-    """
-    raise NotImplementedError  # Tahap 1
+    if n_channels < 0:
+        raise ValueError(f"jumlah kanal tidak boleh negatif, diterima {n_channels}")
+    body_channels = n_channels - HEADER_CHANNELS
+    return max(0, body_channels // 8 - TAG_SIZE)

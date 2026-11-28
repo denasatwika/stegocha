@@ -8,6 +8,8 @@ from app.stego.payload import (
     bytes_to_bits,
     pack_header,
     unpack_header,
+    capacity_bytes,
+    HEADER_CHANNELS,
 )
 
 PK_E = bytes(range(32))     
@@ -39,6 +41,7 @@ class TestPackHeader:
             (PK_E, bytes(11)),   
             (PK_E, bytes(13)),    
         ],
+        ids=["pk_e-31B", "pk_e-33B", "nonce-11B", "nonce-13B"],
     )
     def test_ukuran_pk_e_atau_nonce_salah_ditolak(self, pk_e, nonce):
         with pytest.raises(ValueError):
@@ -97,3 +100,26 @@ class TestBitsToBytes:
         data = bytes(range(256)) 
 
         assert bits_to_bytes(bytes_to_bits(data)) == data
+
+class TestCapacityBytes:
+    def test_citra_512x512_rgb(self):
+        assert capacity_bytes(512 * 512 * 3) == 98_240
+
+    def test_tepat_cukup_untuk_pesan_satu_byte(self):
+        # header + badan (1 byte pesan + 16 byte tag) x 8 bit
+        assert capacity_bytes(HEADER_CHANNELS + 17 * 8) == 1
+
+    def test_kurang_satu_kanal_dari_batas_kapasitas_nol(self):
+        assert capacity_bytes(HEADER_CHANNELS + 17 * 8 - 1) == 0
+
+    @pytest.mark.parametrize(
+        "n_channels",
+        [0, 100, HEADER_CHANNELS],
+        ids=["kosong", "lebih-kecil-dari-header", "pas-header-saja"],
+    )
+    def test_citra_terlalu_kecil_kapasitas_nol(self, n_channels):
+        assert capacity_bytes(n_channels) == 0
+
+    def test_jumlah_kanal_negatif_ditolak(self):
+        with pytest.raises(ValueError):
+            capacity_bytes(-1)
