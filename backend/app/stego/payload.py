@@ -29,17 +29,21 @@ class Header:
 
 
 def pack_header(header: Header) -> bytes:
-    """Gabungkan header menjadi 48 byte.
-
-    Panjang ditulis sebagai unsigned 32 bit (urutan byte: sepakati di kelompok,
-    usulan big-endian). Raise ValueError bila ukuran pk_e/nonce salah.
-    """
-    raise NotImplementedError  # Tahap 1
-
+    if len(header.pk_e) != PK_SIZE:
+        raise ValueError(f"pk_e harus {PK_SIZE} byte, diterima {len(header.pk_e)}")
+    if len(header.nonce) != NONCE_SIZE:
+        raise ValueError(f"nonce harus {NONCE_SIZE} byte, diterima {len(header.nonce)}")
+    if not 0 <= header.length < 2**32:
+        raise ValueError(f"panjang harus dalam rentang uint32, diterima {header.length}")
+    return header.pk_e + header.nonce + header.length.to_bytes(LENGTH_SIZE, "big")
 
 def unpack_header(raw: bytes) -> Header:
-    """Kebalikan pack_header. Raise ValueError bila raw bukan 48 byte."""
-    raise NotImplementedError  # Tahap 1
+    if len(raw) != HEADER_SIZE:
+        raise ValueError(f"header harus {HEADER_SIZE} byte, diterima {len(raw)}")
+    pk_e = raw[:PK_SIZE]
+    nonce = raw[PK_SIZE:PK_SIZE + NONCE_SIZE]
+    length = int.from_bytes(raw[PK_SIZE + NONCE_SIZE:], "big")
+    return Header(pk_e=pk_e, nonce=nonce, length=length)
 
 
 def bytes_to_bits(data: bytes) -> np.ndarray:

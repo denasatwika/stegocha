@@ -1,7 +1,65 @@
 import numpy as np
 import pytest
 
-from app.stego.payload import bits_to_bytes, bytes_to_bits
+from app.stego.payload import (
+    HEADER_SIZE,
+    Header,
+    bits_to_bytes,
+    bytes_to_bits,
+    pack_header,
+    unpack_header,
+)
+
+PK_E = bytes(range(32))     
+NONCE = bytes([0xAA] * 12)
+
+
+class TestPackHeader:
+    def test_ukuran_header_selalu_48_byte(self):
+        raw = pack_header(Header(pk_e=PK_E, nonce=NONCE, length=55))
+
+        assert len(raw) == HEADER_SIZE == 48
+
+    def test_susunan_field_pk_e_lalu_nonce(self):
+        raw = pack_header(Header(pk_e=PK_E, nonce=NONCE, length=55))
+
+        assert raw[0:32] == PK_E
+        assert raw[32:44] == NONCE
+
+    def test_panjang_ditulis_big_endian_empat_byte(self):
+        raw = pack_header(Header(pk_e=PK_E, nonce=NONCE, length=0x01020304))
+
+        assert raw[44:48] == b"\x01\x02\x03\x04"
+
+    @pytest.mark.parametrize(
+        "pk_e, nonce",
+        [
+            (bytes(31), NONCE),  
+            (bytes(33), NONCE),   
+            (PK_E, bytes(11)),   
+            (PK_E, bytes(13)),    
+        ],
+    )
+    def test_ukuran_pk_e_atau_nonce_salah_ditolak(self, pk_e, nonce):
+        with pytest.raises(ValueError):
+            pack_header(Header(pk_e=pk_e, nonce=nonce, length=55))
+
+    @pytest.mark.parametrize("length", [-1, 2**32])
+    def test_panjang_di_luar_rentang_uint32_ditolak(self, length):
+        with pytest.raises(ValueError):
+            pack_header(Header(pk_e=PK_E, nonce=NONCE, length=length))
+
+
+class TestUnpackHeader:
+    def test_round_trip_mengembalikan_header_yang_sama(self):
+        header = Header(pk_e=PK_E, nonce=NONCE, length=55)
+
+        assert unpack_header(pack_header(header)) == header
+
+    @pytest.mark.parametrize("size", [0, 47, 49])
+    def test_ukuran_raw_bukan_48_byte_ditolak(self, size):
+        with pytest.raises(ValueError):
+            unpack_header(bytes(size))
 
 
 class TestBytesToBits:
