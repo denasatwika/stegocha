@@ -13,7 +13,7 @@ from app.crypto.aead import (
 RFC_KEY = bytes(range(0x80, 0xA0))
 RFC_NONCE = bytes.fromhex("070000004041424344454647")
 RFC_AAD = bytes.fromhex("50515253c0c1c2c3c4c5c6c7")
-RFC_PLAINTEXT = b"..."  # salin persis dari RFC 8439 §2.8.2 (114 byte)
+RFC_PLAINTEXT = b"Ladies and Gentlemen of the class of '99: If I could offer you only one tip for the future, sunscreen would be it."  # salin persis dari RFC 8439 §2.8.2 (114 byte)
 RFC_CIPHERTEXT = bytes.fromhex(
     "d31a8d34648e60db7b86afbc53ef7ec2a4aded51296e08fea9e2b5a736ee62d6"
     "3dbea45e8ca9671282fafb69da92728b1a71de0a9e060b2905d6a5b67ecd3b36"
