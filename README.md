@@ -1,10 +1,12 @@
 # StegoCha
+[![CI](https://github.com/denasatwika/stegocha/actions/workflows/ci.yml/badge.svg)](https://github.com/denasatwika/stegocha/actions/workflows/ci.yml)
 
 Project UAS Steganografi Kelas A, Kelompok 3.
 Integrasi **ChaCha20-Poly1305**, pertukaran kunci **X25519 (ECDH + HKDF-SHA256)**, dan steganografi **LSB Matching Revisited (LSBMR)** dengan urutan *encrypt-then-embed*.
 
 > Ini adalah **starter**: struktur folder, konfigurasi, dan signature fungsi.
 > Logika inti (kriptografi, stego, analisis) sengaja belum diisi dan dikerjakan bertahap dengan TDD.
+
 
 ---
 
@@ -96,13 +98,18 @@ Buka http://localhost:8000. FastAPI menyajikan API sekaligus hasil build fronten
 Setiap tahap: tulis test dulu di `backend/tests/unit/`, pastikan gagal, lalu tulis implementasi minimal sampai lolos.
 
 ---
+## Alur kerja Git
 
-## Keputusan yang perlu disepakati kelompok
+- `main` hanya berisi kode yang lolos CI. Jangan push langsung ke `main`.
+- Satu branch per tahap atau fitur:
+  `feat/...` (fitur), `fix/...` (perbaikan), `docs/...` (dokumentasi), `chore/...` (konfigurasi/CI).
+- Pesan commit dalam bahasa Inggris dengan format Conventional Commits,
+  misalnya `feat(crypto): X25519 key pair generation`.
+- Merge melalui pull request setelah semua job GitHub Actions hijau.
 
-Tandai keputusan ini di laporan agar konsisten dengan implementasi:
-
-- **Urutan byte field panjang** di header (usulan: big-endian, unsigned 32 bit).
-- **Metode penyisipan header** di region tetap 384 kanal (LSB replacement atau LSBMR).
-- **Nonce keystream ChaCha20 untuk posisi** (usulan: nilai tetap, karena `k_pos` sudah unik per pesan).
-- **Penanganan citra RGBA/grayscale**: ditolak atau dikonversi ke RGB.
-- **Panjang pesan ganjil bit** pada LSBMR (berpasangan): aturan padding.
+```bash
+git switch main && git pull
+git switch -c feat/nama-fitur
+# ... TDD: RED -> GREEN -> REFACTOR ...
+git push -u origin feat/nama-fitur   # lalu buka pull request di GitHub
+```
