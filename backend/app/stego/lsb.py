@@ -9,10 +9,12 @@ import numpy as np
 
 
 def embed_bits(channels: np.ndarray, positions: np.ndarray, bits: np.ndarray) -> np.ndarray:
-    """Sisipkan bits ke posisi yang diberikan. Kembalikan salinan baru (input tidak diubah)."""
-    raise NotImplementedError  # Tahap 7
+    if len(positions) != len(bits):
+        raise ValueError(f"jumlah posisi ({len(positions)}) dan bit ({len(bits)}) harus sama")
+    stego = channels.copy()
+    stego[positions] = (stego[positions] & 0xFE) | bits
+    return stego
 
 
 def extract_bits(channels: np.ndarray, positions: np.ndarray) -> np.ndarray:
-    """Ambil LSB pada posisi yang diberikan."""
-    raise NotImplementedError  # Tahap 7
+    return channels[positions] & 1
