@@ -5,6 +5,11 @@ sehingga perubahan header ikut terdeteksi saat verifikasi tag.
 Library acuan: cryptography.hazmat.primitives.ciphers.aead.ChaCha20Poly1305
 """
 
+import os
+
+from cryptography.exceptions import InvalidTag
+from cryptography.hazmat.primitives.ciphers.aead import ChaCha20Poly1305
+
 NONCE_SIZE = 12
 TAG_SIZE = 16
 
@@ -14,24 +19,15 @@ class AuthenticationError(Exception):
 
 
 def generate_nonce() -> bytes:
-    """Nonce acak 12 byte dari CSPRNG."""
-    raise NotImplementedError  # Tahap 4
+    return os.urandom(NONCE_SIZE)
 
 
 def encrypt(k_enc: bytes, nonce: bytes, plaintext: bytes, aad: bytes) -> bytes:
-    """Enkripsi plaintext.
-
-    Returns:
-        ciphertext || tag, panjang len(plaintext) + 16 byte.
-    """
-    raise NotImplementedError  # Tahap 4
+    return ChaCha20Poly1305(k_enc).encrypt(nonce, plaintext, aad)
 
 
 def decrypt(k_enc: bytes, nonce: bytes, ciphertext_and_tag: bytes, aad: bytes) -> bytes:
-    """Verifikasi tag lalu dekripsi.
-
-    Raises:
-        AuthenticationError: bila tag tidak valid. Jangan pernah mengembalikan
-        plaintext parsial.
-    """
-    raise NotImplementedError  # Tahap 4
+    try:
+        return ChaCha20Poly1305(k_enc).decrypt(nonce, ciphertext_and_tag, aad)
+    except InvalidTag:
+        raise AuthenticationError("tag Poly1305 tidak valid") from None
