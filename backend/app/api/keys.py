@@ -2,8 +2,13 @@
 
 from fastapi import APIRouter
 
+from app.crypto.keys import generate_keypair, to_hex
+from app.schemas import KeyPairResponse
+
 router = APIRouter(prefix="/api/keys", tags=["keys"])
 
-# TODO (Tahap 11): POST /api/keys
-#   - panggil app.crypto.keys.generate_keypair()
-#   - kembalikan {"public_key": <hex>, "secret_key": <hex>} (lihat app/schemas)
+
+@router.post("", response_model=KeyPairResponse)
+def create_keypair() -> KeyPairResponse:
+    sk, pk = generate_keypair()
+    return KeyPairResponse(public_key=to_hex(pk), secret_key=to_hex(sk))
