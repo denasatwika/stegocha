@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 
-import App, { NAV_ITEMS } from './App.jsx'
+import App, { NAV_ITEMS } from '../App.jsx'
 
 describe('App (smoke test)', () => {
   it('menampilkan keempat menu navigasi', () => {
