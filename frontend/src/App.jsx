@@ -1,9 +1,11 @@
-import { Navigate, NavLink, Route, Routes } from 'react-router-dom'
+import { useState } from 'react'
+import { Navigate, Route, Routes } from 'react-router-dom'
 
-import GenerateKeyPage from './pages/GenerateKeyPage.jsx'
+import TopNav from './components/TopNav.jsx'
+import AnalysisPage from './pages/AnalysisPage.jsx'
 import EmbedPage from './pages/EmbedPage.jsx'
 import ExtractPage from './pages/ExtractPage.jsx'
-import AnalysisPage from './pages/AnalysisPage.jsx'
+import GenerateKeyPage from './pages/GenerateKeyPage.jsx'
 
 export const NAV_ITEMS = [
   { to: '/keys', label: 'Generate Key' },
@@ -12,27 +14,17 @@ export const NAV_ITEMS = [
   { to: '/analysis', label: 'Analisis & Pengujian' },
 ]
 
-// Navigasi sementara. Ganti dengan komponen TopNav sesuai Figma.
-function TemporaryNav() {
-  return (
-    <nav aria-label="Navigasi utama" className="temp-nav">
-      {NAV_ITEMS.map((item) => (
-        <NavLink key={item.to} to={item.to}>
-          {item.label}
-        </NavLink>
-      ))}
-    </nav>
-  )
-}
-
 export default function App() {
+  // Diangkat ke App agar kunci tidak hilang saat berpindah halaman.
+  const [keyPair, setKeyPair] = useState(null)
+
   return (
     <>
-      <TemporaryNav />
+      <TopNav items={NAV_ITEMS} />
       <main className="page">
         <Routes>
           <Route path="/" element={<Navigate to="/keys" replace />} />
-          <Route path="/keys" element={<GenerateKeyPage />} />
+          <Route path="/keys" element={<GenerateKeyPage keyPair={keyPair} onKeyPairChange={setKeyPair} />} />
           <Route path="/embed" element={<EmbedPage />} />
           <Route path="/extract" element={<ExtractPage />} />
           <Route path="/analysis" element={<AnalysisPage />} />
