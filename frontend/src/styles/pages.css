@@ -1,0 +1,59 @@
+/* Tata letak halaman. */
+
+.stack { display: grid; gap: 32px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.status-row { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+
+.page-header .accent { color: var(--color-accent); }
+.lead { margin: 12px 0 0; color: var(--color-text-muted); font-size: 16px; line-height: 1.6; }
+
+.card__body > * + * { margin-top: 16px; }
+
+/* Nilai kunci */
+.key-field__label { margin: 0 0 8px; font-size: 12px; font-weight: 600; }
+.key-field__value {
+  display: block;
+  padding: 13px 15px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-input);
+  font: 13px/1.6 var(--font-mono);
+  letter-spacing: 0.02em;
+  word-spacing: 0.2em;
+}
+
+/* Alur singkat */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.steps__item {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  background: var(--color-bg);
+  border-radius: var(--radius-tile);
+  font-size: 13px;
+}
+.steps__item span:last-child { color: var(--color-text-muted); }
+.steps__number {
+  width: fit-content;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .page { padding: 40px 24px 56px; }
+  .grid-2, .steps { grid-template-columns: 1fr; }
+  .topnav { flex-wrap: wrap; gap: 12px; border-radius: var(--radius-card); }
+  .topnav__items { flex-wrap: wrap; margin: 0; }
+}
