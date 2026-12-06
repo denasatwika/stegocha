@@ -1,0 +1,107 @@
+/* Komponen dasar. Semua nilai diambil dari tokens.css. */
+
+/* Button */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 26px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font: 600 14px/1 var(--font-body);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease, opacity 120ms ease;
+}
+.button:hover:not(:disabled) { transform: translateY(-1px); }
+.button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+.button:disabled { opacity: 0.45; cursor: not-allowed; }
+.button--primary { background: var(--color-accent); color: var(--color-on-accent); box-shadow: var(--glow-accent); }
+.button--secondary { background: transparent; color: var(--color-text); border-color: var(--color-border-strong); }
+.button--dark { background: var(--color-raised); color: var(--color-text); box-shadow: var(--shadow-inset-highlight); }
+
+/* Badge */
+.badge {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  font: 600 11px/1.2 var(--font-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.badge--success { background: var(--color-accent-soft); color: var(--color-accent); }
+.badge--danger { background: var(--color-red-soft); color: var(--color-red); }
+.badge--warning { background: var(--color-amber-soft); color: var(--color-amber); }
+.badge--neutral { background: var(--color-raised); color: var(--color-text-muted); }
+
+/* Card */
+.card {
+  padding: 28px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-inset-highlight);
+}
+.card__header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 20px; }
+.card__title { margin: 0; font: 500 20px/1.3 var(--font-display); }
+.card__subtitle { margin: 6px 0 0; color: var(--color-text-muted); font-size: 14px; }
+.card__actions { display: flex; gap: 8px; }
+
+/* Callout */
+.callout {
+  padding: 16px 20px;
+  border: 1px solid var(--color-border);
+  border-left-width: 3px;
+  border-radius: var(--radius-input);
+  background: var(--color-base);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.callout__title { margin: 0 0 4px; font-weight: 600; }
+.callout--warn { border-left-color: var(--color-amber); background: var(--color-amber-soft); }
+.callout--info { border-left-color: var(--color-accent); background: var(--color-accent-soft); }
+.callout--danger { border-left-color: var(--color-red); background: var(--color-red-soft); box-shadow: var(--glow-red); }
+
+/* MetricTile */
+.metric-tile {
+  padding: 18px 20px;
+  background: var(--color-raised);
+  border-radius: var(--radius-tile);
+  box-shadow: var(--shadow-inset-highlight);
+}
+.metric-tile__label { margin: 0; color: var(--color-text-muted); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; }
+.metric-tile__value { margin: 8px 0 0; font: 500 28px/1.1 var(--font-display); }
+.metric-tile__note { margin: 6px 0 0; color: var(--color-text-muted); font-size: 12px; }
+
+/* Segmented */
+.segmented {
+  display: inline-flex;
+  width: fit-content;
+  gap: 4px;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-base);
+}
+.segmented__legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.segmented__option { position: relative; }
+.segmented__option input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.segmented__option span {
+  display: block;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.segmented__option input:checked + span { background: var(--color-accent); color: var(--color-on-accent); }
+.segmented__option input:focus-visible + span { outline: 2px solid var(--color-accent); outline-offset: 2px; }
