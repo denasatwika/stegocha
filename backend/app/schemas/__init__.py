@@ -29,3 +29,27 @@ class ExtractResponse(BaseModel):
     status: Literal["accepted", "rejected"]
     message: str | None = None
     reason: Literal["authentication_failed", "invalid_stego"] | None = None
+
+class SteganalysisResponse(BaseModel):
+    chi_square_pvalue: float
+    rs_estimate: float
+
+
+class AttackResult(BaseModel):
+    attack: str
+    ber: float
+    recovered: bool
+
+
+class RobustnessResponse(BaseModel):
+    results: list[AttackResult]
+
+
+class CryptoScenario(BaseModel):
+    scenario: str
+    status: Literal["accepted", "rejected"]
+    expected: Literal["accepted", "rejected"]
+
+
+class CryptoResponse(BaseModel):
+    results: list[CryptoScenario]
