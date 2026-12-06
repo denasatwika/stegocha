@@ -6,6 +6,8 @@
 4. Verifikasi tag dengan aad=header, lalu dekripsi.
 """
 
+from dataclasses import dataclass
+
 import numpy as np
 
 from app.crypto.aead import decrypt
@@ -17,6 +19,7 @@ from app.stego.methods import Method
 from app.stego.payload import (
     HEADER_CHANNELS,
     TAG_SIZE,
+    Header,
     bits_to_bytes,
     capacity_bytes,
     unpack_header,
@@ -24,27 +27,30 @@ from app.stego.payload import (
 from app.stego.positions import generate_positions
 
 
-def extract_message(stego: bytes, sk_r: bytes, method: Method = "lsbmr") -> str:
-    channels, _ = load_channels(stego)
+@dataclass(frozen=True)
+class PayloadLayout:
+    header_raw: bytes
+    header: Header
+    k_enc: bytes
+    positions: np.ndarray
+
+
+def locate_payload(channels: np.ndarray, sk_r: bytes, method: Method = "lsbmr") -> PayloadLayout:
     if channels.size < HEADER_CHANNELS:
         raise ValueError("citra terlalu kecil untuk memuat header")
-
-    # 1. Header dari region tetap
-    header_raw = bits_to_bytes(
-        methods.extract_bits(method, channels, np.arange(HEADER_CHANNELS))
-    )
+    header_raw = bits_to_bytes(methods.extract_bits(method, channels, np.arange(HEADER_CHANNELS)))
     header = unpack_header(header_raw)
     if header.length > capacity_bytes(channels.size):
         raise ValueError(f"panjang di header ({header.length} byte) melebihi kapasitas citra")
-
-    # 2. Kunci sisi penerima; pk_R dihitung dari sk_R untuk salt HKDF
     pk_r = public_from_secret(sk_r)
     k_enc, k_pos = derive_keys(shared_secret(sk_r, header.pk_e), header.pk_e, pk_r)
+    body = generate_positions(k_pos, channels.size, (header.length + TAG_SIZE) * 8, HEADER_CHANNELS)
+    return PayloadLayout(header_raw, header, k_enc, np.concatenate([np.arange(HEADER_CHANNELS), body]))
 
-    # 3. Ambil ciphertext + tag dari posisi pseudorandom
-    n_bits = (header.length + TAG_SIZE) * 8
-    positions = generate_positions(k_pos, channels.size, n_bits, HEADER_CHANNELS)
-    sealed = bits_to_bytes(methods.extract_bits(method, channels, positions))
 
-    # 4. Verifikasi tag (AAD = header persis seperti terbaca) lalu dekripsi
-    return decrypt(k_enc, header.nonce, sealed, aad=header_raw).decode("utf-8")
+def extract_message(stego: bytes, sk_r: bytes, method: Method = "lsbmr") -> str:
+    channels, _ = load_channels(stego)
+    layout = locate_payload(channels, sk_r, method)
+    body = layout.positions[HEADER_CHANNELS:]
+    sealed = bits_to_bytes(methods.extract_bits(method, channels, body))
+    return decrypt(layout.k_enc, layout.header.nonce, sealed, aad=layout.header_raw).decode("utf-8")
