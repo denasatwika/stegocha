@@ -1,115 +1,111 @@
 # StegoCha
 [![CI](https://github.com/denasatwika/stegocha/actions/workflows/ci.yml/badge.svg)](https://github.com/denasatwika/stegocha/actions/workflows/ci.yml)
 
-Project UAS Steganografi Kelas A, Kelompok 3.
-Integrasi **ChaCha20-Poly1305**, pertukaran kunci **X25519 (ECDH + HKDF-SHA256)**, dan steganografi **LSB Matching Revisited (LSBMR)** dengan urutan *encrypt-then-embed*.
+Project UAS Steganografi Kelas A, Kelompok 3 — Universitas Udayana.
+Integrasi **ChaCha20-Poly1305**, pertukaran kunci **X25519 (ECDH + HKDF-SHA256)**, dan
+steganografi **LSB Matching Revisited (LSBMR)** dengan urutan *encrypt-then-embed*,
+dibandingkan dengan LSB replacement dari paper acuan.
 
-> Ini adalah **starter**: struktur folder, konfigurasi, dan signature fungsi.
-> Logika inti (kriptografi, stego, analisis) sengaja belum diisi dan dikerjakan bertahap dengan TDD.
+Anggota: … (isi nama dan NIM)
 
+- Mockup UI (Figma): https://www.figma.com/design/sHX1sZvNecQC5eOcdzxcrO
+- Diagram alur data (FigJam): https://www.figma.com/board/z8V66gepzN71o2qqe6h1t3
 
----
+## Menjalankan
 
-## Struktur
+Prasyarat: Python 3.10+ dan Node.js 22.22.2+ (disarankan 26 LTS).
+
+```bash
+cd backend && python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements-dev.txt
+cd ..
+```
+
+**Demo (satu perintah):** `python run_demo.py` → buka http://localhost:8000
+
+**Development (dua terminal):**
+
+```bash
+cd backend && uvicorn app.main:app --reload --port 8000   # API + /docs
+cd frontend && npm install && npm run dev                 # http://localhost:5173
+```
+
+**Test:**
+
+```bash
+cd backend && pytest                    # 228 test
+cd frontend && npm run test:run         # 117 test
+python -m pytest experiments -q         # 9 test (dari root)
+```
+
+**Eksperimen untuk laporan:**
+
+```bash
+python experiments/prepare_datasets.py  # 4 citra natural dari scikit-image
+python experiments/run_all.py           # ± 2 menit → experiments/results/
+```
+
+## Arsitektur
 
 ```
 stegocha/
-├── backend/          FastAPI + modul inti (crypto, stego, analysis)
-├── frontend/         React + Vite (4 layar sesuai desain Figma)
-├── experiments/      skrip eksperimen batch untuk tabel laporan
-└── docs/             laporan, diagram, ekspor desain
+├── backend/app/
+│   ├── crypto/      keys (X25519), kdf (ECDH + HKDF), aead (ChaCha20-Poly1305)
+│   ├── stego/       payload (header), image_io, positions (Fisher-Yates + ChaCha20), lsb, lsbmr
+│   ├── analysis/    quality (MSE/PSNR/SSIM), attacks, steganalysis (chi-square, RS)
+│   ├── services/    alur embed, extract, dan analisis
+│   └── api/         endpoint FastAPI
+├── frontend/src/    React: 4 layar, komponen, klien API
+├── experiments/     eksperimen batch → results/summary.md
+└── run_demo.py
 ```
 
-Prinsip utama:
+Format payload: header 48 B (pk_E 32 ‖ nonce 12 ‖ panjang 4) di 384 kanal pertama, lalu
+ciphertext + tag 16 B di posisi pseudorandom yang diturunkan dari k_pos.
+Kapasitas pesan citra 512 × 512 RGB: 98.240 byte.
 
-1. `backend/app/crypto/` dan `backend/app/stego/` berisi **fungsi murni** (bytes/array masuk, bytes/array keluar) tanpa ketergantungan pada FastAPI, sehingga mudah dites.
-2. `backend/app/api/` hanya lapisan HTTP: menerima request, memanggil `services/`, mengembalikan response. Konversi hex ↔ bytes terjadi di sini.
-3. Semua pemrosesan piksel dilakukan di backend. Frontend hanya mengirim file dan menampilkan hasil.
-4. Angka untuk laporan dihasilkan oleh `experiments/`, bukan dari klik di UI.
+## Keputusan desain
 
----
-
-## Prasyarat
-
-- Python 3.11 atau lebih baru
-- Node.js 22 LTS
-
-## Menjalankan saat development
-
-**Backend** (terminal 1):
-
-```bash
-cd backend
-python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -r requirements-dev.txt
-uvicorn app.main:app --reload --port 8000
-```
-
-Cek: buka http://localhost:8000/api/health → `{"status": "ok"}`.
-Dokumentasi API otomatis: http://localhost:8000/docs
-
-**Frontend** (terminal 2):
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-Buka http://localhost:5173. Request ke `/api/...` diteruskan otomatis ke backend lewat proxy Vite.
-
-## Menjalankan test
-
-```bash
-cd backend && pytest            # backend
-cd frontend && npm run test:run # frontend
-```
-
-## Mode demo (satu server)
-
-```bash
-cd frontend && npm run build    # menghasilkan frontend/dist/
-cd ../backend && uvicorn app.main:app --port 8000
-```
-
-Buka http://localhost:8000. FastAPI menyajikan API sekaligus hasil build frontend.
-
----
-
-## Urutan pengerjaan (TDD, dari bawah ke atas)
-
-| Tahap | Modul | Isi |
+| Keputusan | Pilihan | Alasan |
 |---|---|---|
-| 1 | `stego/payload.py` | pack/unpack header 48 B, konversi bytes ↔ bit |
-| 2 | `crypto/keys.py` | pasangan kunci X25519, hex ↔ bytes |
-| 3 | `crypto/kdf.py` | ECDH + HKDF → `k_enc`, `k_pos` |
-| 4 | `crypto/aead.py` | ChaCha20-Poly1305 dengan associated data |
-| 5 | `stego/image_io.py` | PNG ↔ array kanal, validasi lossless |
-| 6 | `stego/positions.py` | Fisher-Yates + keystream ChaCha20 + rejection sampling |
-| 7 | `stego/lsb.py` | LSB replacement (pembanding) |
-| 8 | `stego/lsbmr.py` | LSBMR + nilai saturasi 0 dan 255 |
-| 9 | `services/` | alur lengkap embed dan extract (test integrasi round-trip) |
-| 10 | `analysis/` | MSE/PSNR/SSIM, chi-square, RS, serangan, BER |
-| 11 | `api/` + `schemas/` | endpoint HTTP |
-| 12 | `frontend/` | 4 layar sesuai Figma |
-| 13 | `experiments/` | eksperimen batch untuk laporan |
+| Field panjang di header | uint32 big-endian, panjang ciphertext tanpa tag | Konvensi network byte order; tag selalu 16 B |
+| Penyisipan header | Metode yang sama dengan badan pesan | Satu jalur kode; header juga terlindungi LSBMR |
+| Nonce keystream posisi | 16 byte nol | k_pos sudah unik per pesan (pk_E ephemeral masuk ke salt HKDF) |
+| Citra non-RGB | Grayscale/palet dikonversi ke RGB; RGBA dan JPEG ditolak | Alpha dan kompresi lossy merusak bit pesan |
+| Bit ganjil pada LSBMR | Tidak terjadi | Jumlah bit selalu 8 × jumlah byte, jadi selalu genap |
+| Header sebagai AAD | Ya | Perubahan pk_E, nonce, atau panjang terdeteksi oleh tag |
 
-Setiap tahap: tulis test dulu di `backend/tests/unit/`, pastikan gagal, lalu tulis implementasi minimal sampai lolos.
+## Hasil eksperimen (4 citra, rata-rata ± simpangan baku)
 
----
-## Alur kerja Git
+| Rasio | Metode | Perubahan/bit | PSNR (dB) | Estimasi RS | Terdeteksi |
+|---|---|---|---|---|---|
+| 10% | LSB | 0,499 ± 0,001 | 61,12 ± 0,01 | 0,109 ± 0,021 | 3/4 |
+| 10% | LSBMR | 0,378 ± 0,006 | 62,32 ± 0,07 | 0,019 ± 0,027 | 0/4 |
+| 50% | LSB | 0,500 ± 0,001 | 54,15 ± 0,01 | 0,511 ± 0,016 | 4/4 |
+| 50% | LSBMR | 0,378 ± 0,007 | 55,36 ± 0,08 | 0,052 ± 0,090 | 1/4 |
+| 100% | LSB | 0,500 ± 0,001 | 51,14 ± 0,01 | 0,736 ± 0,313 | 4/4 |
+| 100% | LSBMR | 0,379 ± 0,007 | 52,35 ± 0,08 | 0,080 ± 0,148 | 1/4 |
 
-- `main` hanya berisi kode yang lolos CI. Jangan push langsung ke `main`.
-- Satu branch per tahap atau fitur:
-  `feat/...` (fitur), `fix/...` (perbaikan), `docs/...` (dokumentasi), `chore/...` (konfigurasi/CI).
-- Pesan commit dalam bahasa Inggris dengan format Conventional Commits,
-  misalnya `feat(crypto): X25519 key pair generation`.
-- Merge melalui pull request setelah semua job GitHub Actions hijau.
+Tabel lengkap (SSIM, BER, kriptografi): [`experiments/results/summary.md`](experiments/results/summary.md).
 
-```bash
-git switch main && git pull
-git switch -c feat/nama-fitur
-# ... TDD: RED -> GREEN -> REFACTOR ...
-git push -u origin feat/nama-fitur   # lalu buka pull request di GitHub
-```
+- Perubahan per bit sesuai teori (0,5 vs 0,375), sehingga PSNR LSBMR lebih tinggi ≈ 1,25 dB = 10·log₁₀(4/3).
+- LSBMR terdeteksi RS analysis pada 2 dari 12 sampel, LSB pada 11 dari 12.
+- Kelima skenario kriptografi berperilaku sesuai harapan pada ke-24 sampel.
+
+## Batasan
+
+- **Replay tidak dicegah**: stego yang sama dapat dikirim ulang dan tetap diterima (tidak ada penghitung atau stempel waktu).
+- **Fragile**: kompresi, noise, atau crop membuat pesan ditolak. Tidak ada plaintext parsial yang ditampilkan.
+- **Metode tidak tercatat di stego**: penerima harus memilih metode yang sama dengan pengirim.
+- **LSBMR tidak sepenuhnya tak terdeteksi**: pada rasio ≥ 50%, sebagian cover tetap terdeteksi RS analysis.
+- **Chi-square lemah terhadap penyisipan acak**: hanya mendeteksi LSB pada rasio 100%.
+
+## Penyimpangan dari mockup Figma
+
+| Layar | Mockup | Implementasi | Alasan |
+|---|---|---|---|
+| 02 Embed | "119 B dari 98.304 B" | Byte pesan vs kapasitas pesan (98.240 B); total payload di catatan | Sama dengan batas yang ditolak backend |
+| 03 Extract | Tanpa pilihan metode | Kartu "3 · Metode penyisipan" | Metode tidak tercatat di stego |
+| 03 Extract | Satu daftar penyebab | Dua daftar sesuai `reason` (tag gagal / header tidak valid) | Membantu pengguna menemukan penyebab |
+| 04 Analisis | Pasangan cover dan stego | Satu cover + rasio; aplikasi membuat stego kedua metode | Perbandingan adil: cover dan pesan identik |
+| 01, 04 | Impor kunci, Panduan, stempel waktu, Ekspor grafik PNG | Tidak dibangun | Di luar cakupan; grafik dibuat dari CSV |
