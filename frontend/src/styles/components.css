@@ -30,6 +30,7 @@
   font: 600 11px/1.2 var(--font-body);
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 .badge--success { background: var(--color-accent-soft); color: var(--color-accent); }
 .badge--danger { background: var(--color-red-soft); color: var(--color-red); }
@@ -208,3 +209,23 @@
 /* Card tone: kartu hasil berhasil/ditolak */
 .card--success { border-color: var(--color-accent); box-shadow: var(--glow-accent), var(--shadow-inset-highlight); }
 .card--danger { border-color: var(--color-red); box-shadow: var(--glow-red), var(--shadow-inset-highlight); }
+
+/* DataTable */
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-tile);
+  background: var(--color-bg);
+}
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table th {
+  padding: 10px 14px;
+  color: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: left;
+  background: var(--color-base);
+}
+.data-table td { padding: 12px 14px; border-top: 1px solid var(--color-border); }
+.data-table .numeric { text-align: right; font-variant-numeric: tabular-nums; }

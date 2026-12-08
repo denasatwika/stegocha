@@ -132,3 +132,11 @@
 @media (max-width: 1100px) {
   .split--extract { grid-template-columns: 1fr; }
 }
+
+/* Analisis */
+.grid-2--start { align-items: start; }
+.inline-field { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.inline-field .field-label { margin: 0; }
+.empty--compact { padding: 12px 0; text-align: left; }
+.table-note { margin: 12px 0 0; color: var(--color-text-muted); font-size: 12px; }
+.cell-pair { display: inline-flex; align-items: center; gap: 10px; }

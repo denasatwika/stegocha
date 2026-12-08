@@ -43,3 +43,13 @@ h1 {
   padding: 56px 96px 72px;
 }
 
+/* Tersembunyi secara visual, tetap terbaca pembaca layar. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
