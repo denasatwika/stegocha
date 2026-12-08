@@ -204,3 +204,7 @@
 .file-chip__text { flex: 1; min-width: 0; }
 .file-chip__name { margin: 0; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .file-chip__meta { margin: 2px 0 0; color: var(--color-text-muted); font-size: 12px; }
+
+/* Card tone: kartu hasil berhasil/ditolak */
+.card--success { border-color: var(--color-accent); box-shadow: var(--glow-accent), var(--shadow-inset-highlight); }
+.card--danger { border-color: var(--color-red); box-shadow: var(--glow-red), var(--shadow-inset-highlight); }
