@@ -1,6 +1,6 @@
-// Memicu unduhan file teks dari browser tanpa server.
-export function downloadText(filename, text) {
-  const url = URL.createObjectURL(new Blob([`${text}\n`], { type: 'text/plain' }))
+// Memicu unduhan file dari browser tanpa server.
+export function downloadBlob(filename, blob) {
+  const url = URL.createObjectURL(blob)
   const anchor = document.createElement('a')
   anchor.href = url
   anchor.download = filename
@@ -8,4 +8,8 @@ export function downloadText(filename, text) {
   anchor.click()
   anchor.remove()
   URL.revokeObjectURL(url)
+}
+
+export function downloadText(filename, text) {
+  downloadBlob(filename, new Blob([`${text}\n`], { type: 'text/plain' }))
 }
