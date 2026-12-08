@@ -20,3 +20,9 @@ export function formatNumber(value, fractionDigits = 0) {
 export function formatPsnr(psnr) {
   return psnr === null ? '∞ dB' : `${formatNumber(psnr, 2)} dB`
 }
+
+export function formatFileSize(bytes) {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${formatNumber(bytes / 1024, 1)} KB`
+  return `${formatNumber(bytes / (1024 * 1024), 1)} MB`
+}

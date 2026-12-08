@@ -5,15 +5,17 @@
 // - callout peringatan menyimpan sk_R
 
 // Layar Figma: 01 · Generate Key (penerima)
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 import { generateKeyPair } from '../api/client.js'
 import Badge from '../components/Badge.jsx'
 import Button from '../components/Button.jsx'
 import Callout from '../components/Callout.jsx'
 import Card from '../components/Card.jsx'
+import CopyButton from '../components/CopyButton.jsx'
 import { downloadText } from '../lib/download.js'
 import { formatHex, maskHex } from '../lib/format.js'
+
 
 const STEPS = [
   ['Penerima', 'Bangkitkan sk_R dan bagikan pk_R'],
@@ -28,27 +30,6 @@ function KeyValue({ children }) {
       <p className="key-field__label">Hex · 32 byte</p>
       <code className="key-field__value">{children}</code>
     </div>
-  )
-}
-
-function CopyButton({ text }) {
-  const [copied, setCopied] = useState(false)
-
-  useEffect(() => {
-    if (!copied) return undefined
-    const timer = setTimeout(() => setCopied(false), 2000)
-    return () => clearTimeout(timer)
-  }, [copied])
-
-  async function copy() {
-    await navigator.clipboard.writeText(text)
-    setCopied(true)
-  }
-
-  return (
-    <Button variant="secondary" onClick={copy}>
-      {copied ? 'Tersalin' : 'Salin'}
-    </Button>
   )
 }
 

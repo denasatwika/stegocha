@@ -21,3 +21,11 @@ describe('Card', () => {
     expect(screen.getByRole('region', { name: 'Kunci rahasia' })).toBeInTheDocument()
   })
 })
+
+describe('Card tone', () => {
+  it('tone menjadi kelas modifier untuk kartu hasil', () => {
+    render(<Card title="Pesan ditolak" tone="danger">-</Card>)
+
+    expect(screen.getByRole('region', { name: 'Pesan ditolak' })).toHaveClass('card', 'card--danger')
+  })
+})

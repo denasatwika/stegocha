@@ -1,4 +1,4 @@
-import { formatHex, formatNumber, formatPsnr, maskHex } from '../format.js'
+import { formatHex, formatNumber, formatPsnr, formatFileSize, maskHex } from '../format.js'
 
 const HEX = '8f3a1c7e52bd09e4a6f13d287c90e5b42d61f8a30b7c94e25a1fc836de074b19'
 
@@ -37,5 +37,15 @@ describe('formatPsnr', () => {
   it('angka diberi satuan dB, null berarti tak hingga', () => {
     expect(formatPsnr(58.5321)).toBe('58,53 dB')
     expect(formatPsnr(null)).toBe('∞ dB')
+  })
+})
+
+describe('formatFileSize', () => {
+  it.each([
+    [512, '512 B'],
+    [1536, '1,5 KB'],
+    [1153434, '1,1 MB'],
+  ])('%i byte → %s', (bytes, expected) => {
+    expect(formatFileSize(bytes)).toBe(expected)
   })
 })

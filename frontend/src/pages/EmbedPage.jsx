@@ -16,6 +16,7 @@ import Dropzone from '../components/Dropzone.jsx'
 import FileChip from '../components/FileChip.jsx'
 import MetricTile from '../components/MetricTile.jsx'
 import Segmented from '../components/Segmented.jsx'
+import FileButton from '../components/FileButton.jsx'
 import { capacityBytes, payloadBytes, utf8Length } from '../lib/capacity.js'
 import { downloadBlob } from '../lib/download.js'
 import { formatNumber, formatPsnr } from '../lib/format.js'
@@ -99,10 +100,8 @@ export default function EmbedPage({ defaultPublicKey = '' }) {
     }
   }
 
-  async function handlePublicKeyFile(event) {
-    const file = event.target.files?.[0]
-    if (file) setPublicKey((await file.text()).trim())
-    event.target.value = ''
+  async function handlePublicKeyFile(file) {
+    setPublicKey((await file.text()).trim())
   }
 
   async function handleSubmit(event) {
@@ -174,10 +173,7 @@ export default function EmbedPage({ defaultPublicKey = '' }) {
               spellCheck={false}
               autoComplete="off"
             />
-            <label className="button button--secondary file-button">
-              <input type="file" accept=".pub,text/plain" aria-label="Muat dari file .pub" onChange={handlePublicKeyFile} />
-              Muat dari file .pub
-            </label>
+              <FileButton label="Muat dari file .pub" accept=".pub,text/plain" onFile={handlePublicKeyFile} />
           </Card>
 
           <Card title="3 · Pesan rahasia" subtitle="Teks UTF-8. Panjang pesan menentukan kapasitas yang terpakai.">
