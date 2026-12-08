@@ -15,8 +15,8 @@ from app.api import analysis, embed, extract, keys
 FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 
 
-def create_app() -> FastAPI:
-    app = FastAPI(title="StegoCha API", version="0.1.0")
+def create_app(frontend_dist: Path = FRONTEND_DIST) -> FastAPI:
+    app = FastAPI(title="StegoCha API", version="1.0.0")
 
     @app.get("/api/health", tags=["meta"])
     def health() -> dict:
@@ -25,18 +25,18 @@ def create_app() -> FastAPI:
     for module in (keys, embed, extract, analysis):
         app.include_router(module.router)
 
-    if FRONTEND_DIST.is_dir():
-        _mount_frontend(app)
+    if frontend_dist.is_dir():
+        _mount_frontend(app, frontend_dist)
 
     return app
 
 
-def _mount_frontend(app: FastAPI) -> None:
+def _mount_frontend(app: FastAPI, frontend_dist: Path) -> None:
     """Sajikan SPA React: file statis bila ada, selain itu index.html.
 
     Didaftarkan paling akhir agar rute /api/... selalu diproses lebih dulu.
     """
-    root = FRONTEND_DIST.resolve()
+    root = frontend_dist.resolve()
 
     @app.get("/{full_path:path}", include_in_schema=False)
     def spa(full_path: str) -> FileResponse:
