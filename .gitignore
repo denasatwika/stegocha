@@ -22,3 +22,4 @@ Thumbs.db
 
 # Hasil eksperimen besar (CSV ringkas boleh di-commit manual)
 experiments/results/*.png
+experiments/datasets/*.png

@@ -27,6 +27,9 @@ jobs:
         run: pip install -r requirements-dev.txt
       - name: Run tests
         run: pytest --cov=app --cov-report=term-missing
+      - name: Experiment tests
+        working-directory: .
+        run: python -m pytest experiments -q
 
   frontend:
     name: Frontend
