@@ -1,9 +1,9 @@
 import { useId } from 'react'
 
-export default function Card({ title, subtitle, actions, children }) {
+export default function Card({ title, subtitle, actions, tone, children }) {
   const titleId = useId()
   return (
-    <section className="card" aria-labelledby={titleId}>
+    <section className={tone ? `card card--${tone}` : 'card'} aria-labelledby={titleId}>
       <header className="card__header">
         <div>
           <h2 id={titleId} className="card__title">{title}</h2>
