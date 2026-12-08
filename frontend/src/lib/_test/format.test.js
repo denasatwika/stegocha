@@ -1,4 +1,4 @@
-import { formatHex, maskHex } from '../format.js'
+import { formatHex, formatNumber, formatPsnr, maskHex } from '../format.js'
 
 const HEX = '8f3a1c7e52bd09e4a6f13d287c90e5b42d61f8a30b7c94e25a1fc836de074b19'
 
@@ -20,5 +20,22 @@ describe('maskHex', () => {
 
     expect(masked).toHaveLength(formatHex(HEX).length)
     expect(masked).toMatch(/^(•{4} ){15}•{4}$/)
+  })
+})
+
+describe('formatNumber', () => {
+  it.each([
+    [98240, 0, '98.240'],
+    [0.0005, 4, '0,0005'],
+    [58.5321, 2, '58,53'],
+  ])('%f dengan %i desimal → %s', (value, digits, expected) => {
+    expect(formatNumber(value, digits)).toBe(expected)
+  })
+})
+
+describe('formatPsnr', () => {
+  it('angka diberi satuan dB, null berarti tak hingga', () => {
+    expect(formatPsnr(58.5321)).toBe('58,53 dB')
+    expect(formatPsnr(null)).toBe('∞ dB')
   })
 })

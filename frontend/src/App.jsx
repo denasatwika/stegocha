@@ -25,7 +25,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Navigate to="/keys" replace />} />
           <Route path="/keys" element={<GenerateKeyPage keyPair={keyPair} onKeyPairChange={setKeyPair} />} />
-          <Route path="/embed" element={<EmbedPage />} />
+          <Route path="/embed" element={<EmbedPage defaultPublicKey={keyPair?.public_key} />} />
           <Route path="/extract" element={<ExtractPage />} />
           <Route path="/analysis" element={<AnalysisPage />} />
         </Routes>
