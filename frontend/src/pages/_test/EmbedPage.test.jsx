@@ -109,14 +109,16 @@ describe('EmbedPage', () => {
     fireEvent.click(submitButton())
 
     expect(embedMessage).toHaveBeenCalledWith({ cover, publicKey: PK, message: 'Halo', method: 'lsb' })
+    expect(await screen.findByText('LSB replacement')).toBeInTheDocument()
   })
 
   it('hasil: metrik tampil berformat dan stego bisa diunduh', async () => {
     await fillForm()
     fireEvent.click(submitButton())
 
-    const result = await screen.findByRole('region', { name: 'Hasil penyisipan' })
-    expect(within(screen.getByRole('group', { name: 'PSNR' })).getByText('81,62 dB')).toBeInTheDocument()
+    const psnr = await screen.findByRole('group', { name: 'PSNR' })
+    const result = screen.getByRole('region', { name: 'Hasil penyisipan' })
+    expect(within(psnr).getByText('81,62 dB')).toBeInTheDocument()
     expect(within(result).getByRole('img', { name: 'Stego' })).toHaveAttribute(
       'src', `data:image/png;base64,${RESULT.stego_png}`,
     )
